@@ -4,7 +4,7 @@
 const PRODUCTS = {
   // both: { name: 'Wrongside longsleeve', cents: 2500 },
   one: { name: 'Wrongside longsleeve', cents: 2500 },
-  two: { name: 'Wrong By Choice longsleeve', cents: 2500 },
+  // two: { name: 'Wrong By Choice longsleeve', cents: 2500 }, // returns later
 };
 const COLOURS = { black: 'Black', white: 'White' };
 const SIZES = ['S', 'M', 'L'];
