@@ -6,9 +6,13 @@ const PRODUCTS = {
   two: { name: 'Wrong By Choice longsleeve', cents: 2500 },
 };
 const COLOURS = { black: 'Black', white: 'White' };
-const SIZES = ['S', 'M', 'L', 'XL'];
+const SIZES = ['S', 'M', 'L'];
 const MAX = 10;
 const COUNTRIES = ['ES'];
+const DELIVERY = [
+  { name: 'Delivery, mainland Spain', cents: 500 },
+  { name: 'Collect in Madrid', cents: 0 },
+];
 
 const reply = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -59,6 +63,13 @@ async function checkout(request, env, url) {
     'allowed_payment_method_types[0]': 'card',
   });
   COUNTRIES.forEach((c, i) => form.set(`shipping_address_collection[allowed_countries][${i}]`, c));
+  DELIVERY.forEach((d, i) => {
+    const at = `shipping_options[${i}][shipping_rate_data]`;
+    form.set(`${at}[type]`, 'fixed_amount');
+    form.set(`${at}[display_name]`, d.name);
+    form.set(`${at}[fixed_amount][amount]`, d.cents);
+    form.set(`${at}[fixed_amount][currency]`, 'eur');
+  });
   cart.forEach((l, i) => {
     const p = PRODUCTS[l.id], at = `line_items[${i}]`;
     form.set(`${at}[quantity]`, l.q);

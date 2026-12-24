@@ -126,7 +126,7 @@ dialog[open]{display:flex;flex-direction:column}
  <p id="note" role="status"></p>
  <div id="list"></div>
  <div class="sum"><span>Total</span><span id="total"></span></div>
- <p class="small" id="ship">Delivery is not included yet.</p>
+ <p class="small" id="ship">Delivery is €5 in mainland Spain, or free if you collect in Madrid. You choose on the payment page.</p>
  <a class="btn" id="pay" href="#checkout">Check out</a>
 </dialog>
 <script>{
@@ -136,7 +136,7 @@ const items=[
  {id:'one',name:'Wrongside longsleeve',price:25,views:['back','front'],text:'One word across the whole back, running from one sleeve to the other. Small logo on the chest.'},
  {id:'two',name:'Wrong By Choice longsleeve',price:25,views:['front'],arms:true,text:'Wrongside down the left arm, Wrong By Choice down the right. Small logo on the chest, nothing on the back.'}
 ];
-const sizes=['S','M','L','XL'],cap=s=>s[0].toUpperCase()+s.slice(1),other=c=>c==='black'?'white':'black';
+const sizes=['S','M','L'],cap=s=>s[0].toUpperCase()+s.slice(1),other=c=>c==='black'?'white':'black';
 const pic=(p,v,c)=>`${p.id}-${v}-${c}.webp`;
 const shirt=(c,cls,x,y)=>`<g class="${cls}"><path transform="translate(${x} ${y})" d="M18 3 6 9 0 38l9 3 5-17v28h28V24l5 17 9-3L50 9 38 3c-3 5-17 5-20 0Z" fill="${c==='black'?'#141314':'#f3f0ea'}" stroke="${c==='black'?'#f3f0ea':'#141314'}" stroke-width="2" stroke-linejoin="round"/><path transform="translate(${x} ${y})" d="M18 20c5-6 5 6 10 0s5 6 10 0" fill="none" stroke="#d01830" stroke-width="3.5" stroke-linecap="round"/></g>`;
 
@@ -158,12 +158,12 @@ const item=(p,c)=>`<div class="in"><a class="back" href="#${c}">All ${c} designs
 const info=()=>`<div class="in info"><h1>Before you order</h1><div>
  <details open><summary>When can I buy one?</summary><p>Soon. The first pieces are still in the works, so the shop isn't taking orders yet.</p></details>
  <details><summary>Which size should I get?</summary><p>A size chart with real measurements will be here once the first longsleeve has been made and measured.</p></details>
- <details><summary>How do I get it?</summary><p>Delivery and pick-up details will be here before orders open.</p></details></div></div>`;
+ <details><summary>How do I get it?</summary><p>Delivery to mainland Spain costs €5, or you can collect in Madrid for free. Times and the collection details will be here before orders open.</p></details></div></div>`;
 
 const terms=()=>`<div class="in info"><div><h1>Terms and privacy</h1><p style="margin-top:14px">Draft, not final.</p></div><div>
  <details open><summary>Who sells</summary><p>The seller's name, address, tax number and contact email will be here before orders open.</p></details>
- <details><summary>Prices</summary><p>Prices are in euros. Delivery costs will be shown before you pay.</p></details>
- <details><summary>Delivery</summary><p>Delivery areas and times will be here before orders open.</p></details>
+ <details><summary>Prices</summary><p>Prices are in euros. Delivery is added on the payment page before you pay.</p></details>
+ <details><summary>Delivery</summary><p>€5 to mainland Spain, or free if you collect in Madrid. We don't deliver to the islands, Ceuta, Melilla or other countries yet. Delivery times will be here before orders open.</p></details>
  <details><summary>Returns</summary><p>If you buy online in the EU, you can normally cancel within 14 days of receiving your order, without giving a reason. The full return steps and who pays for the return will be here before orders open.</p></details>
  <details><summary>Privacy</summary><p>Your cart is saved only on your own device. When payments open, Stripe will collect your card details, name, address and phone number on its own page, and we will use your order details only to deliver your order. The full privacy notice will be here before orders open.</p></details></div></div>`;
 const thanks=()=>`<div class="in info"><h1>Thank you</h1><div><p id="paid"></p><a class="link" href="#black">Back to the shop</a></div></div>`;
@@ -198,7 +198,7 @@ const list=()=>{
  const rows=(gone?`<div class="undo"><span>Removed ${of(gone.b).name}, ${gone.b.c}, ${gone.b.size}.</span><button data-undo="1">Undo</button></div>`:'')+(bag.map((b,i)=>`<div class="row"><a href="#${b.id}-${b.c}"><img src="${pic(of(b),of(b).views[0],b.c)}" alt=""></a><div><strong>${of(b).name}</strong><br>${cap(b.c)}, size ${b.size}<br><span class="qty"><button data-i="${i}" data-d="-1" aria-label="One fewer" ${b.q<2?'disabled':''}>−</button><span>${b.q}</span><button data-i="${i}" data-d="1" aria-label="One more" ${b.q>=max?'disabled':''}>+</button></span></div><div class="end"><strong>€${b.q*of(b).price}</strong><br><button data-i="${i}" data-d="0" aria-label="Remove ${of(b).name}, ${b.c}, size ${b.size}">Remove</button></div></div>`).join('')||'<p style="margin:14px 0">Your cart is empty.</p><a class="btn" href="#black">Go to the shop</a>');
  $('#n').textContent=bag.reduce((t,b)=>t+b.q,0);
  $('#list').innerHTML=rows;$('#total').textContent=total;$('#pay').hidden=$('#ship').hidden=!bag.length;$('#note').textContent='';
- if($('#order')){$('#order').innerHTML=rows;$('#sums').innerHTML=bag.length?`<div class="lines"><div><span>Items</span><span>${total}</span></div><div><span>Delivery is not included yet.</span></div><div class="all"><span>Total</span><span>${total}</span></div></div>${sales==='closed'?`<button class="btn" disabled>Orders open soon</button><p style="margin-top:12px">We aren't taking orders yet, so nobody can pay today and nothing is charged. Your cart stays saved on this device.</p>`:`<button class="btn" id="go" ${busy?'disabled':''}>${busy?'Opening the payment page…':sales==='test'?'Try the test payment':'Pay by card'}</button><p id="oops" role="alert" style="font-weight:700;margin-top:12px" ${oops?'':'hidden'}>${oops}</p><p style="margin-top:12px">${sales==='test'?"This is a test. No real orders or payments are taken yet, so please don't enter a real card.":"You pay on Stripe's secure page. We never see your card number."}</p>`}<a class="link" href="#black">Keep shopping</a>`:''}
+ if($('#order')){$('#order').innerHTML=rows;$('#sums').innerHTML=bag.length?`<div class="lines"><div><span>Items</span><span>${total}</span></div><div><span>Delivery is €5 in mainland Spain, or free if you collect in Madrid. You choose on the payment page.</span></div><div class="all"><span>Total before delivery</span><span>${total}</span></div></div>${sales==='closed'?`<button class="btn" disabled>Orders open soon</button><p style="margin-top:12px">We aren't taking orders yet, so nobody can pay today and nothing is charged. Your cart stays saved on this device.</p>`:`<button class="btn" id="go" ${busy?'disabled':''}>${busy?'Opening the payment page…':sales==='test'?'Try the test payment':'Pay by card'}</button><p id="oops" role="alert" style="font-weight:700;margin-top:12px" ${oops?'':'hidden'}>${oops}</p><p style="margin-top:12px">${sales==='test'?"This is a test. No real orders or payments are taken yet, so please don't enter a real card.":"You pay on Stripe's secure page. We never see your card number."}</p>`}<a class="link" href="#black">Keep shopping</a>`:''}
  if($('#paid'))$('#paid').textContent=(paid||sales)==='test'?'The test payment page finished. No real order was placed.':'If your payment went through, Stripe shows it on your statement and we have your order.';
  try{localStorage.setItem('ws-bag',JSON.stringify(bag))}catch{}
 };
