@@ -120,7 +120,7 @@ dialog[open]{display:flex;flex-direction:column}
  <button id="open"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 4h3l2.6 11.5h10.8L21 7.5H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span class="word">Cart</span><span class="count" id="n">0</span></button>
 </div></header>
 <main id="main" tabindex="-1"></main>
-<footer><div class="in foot"><span>Wrong By Choice</span><span>Draft site. Pictures are mock-ups; prices and sizes can change.</span></div></footer>
+<footer><div class="in foot"><span>Wrong By Choice</span><a href="#terms">Terms and privacy</a><span>Draft site. Pictures are mock-ups; prices and sizes can change.</span></div></footer>
 <dialog id="bag" aria-labelledby="bt">
  <div class="top"><h2 id="bt">Your cart</h2><button id="close">Close</button></div>
  <p id="note" role="status"></p>
@@ -160,9 +160,18 @@ const info=()=>`<div class="in info"><h1>Before you order</h1><div>
  <details><summary>Which size should I get?</summary><p>A size chart with real measurements will be here once the first longsleeve has been made and measured.</p></details>
  <details><summary>How do I get it?</summary><p>Delivery and pick-up details will be here before orders open.</p></details></div></div>`;
 
+const terms=()=>`<div class="in info"><div><h1>Terms and privacy</h1><p style="margin-top:14px">Draft, not final.</p></div><div>
+ <details open><summary>Who sells</summary><p>The seller's name, address, tax number and contact email will be here before orders open.</p></details>
+ <details><summary>Prices</summary><p>Prices are in euros. Delivery costs will be shown before you pay.</p></details>
+ <details><summary>Delivery</summary><p>Delivery areas and times will be here before orders open.</p></details>
+ <details><summary>Returns</summary><p>If you buy online in the EU, you can normally cancel within 14 days of receiving your order, without giving a reason. The full return steps and who pays for the return will be here before orders open.</p></details>
+ <details><summary>Privacy</summary><p>Your cart is saved only on your own device. When payments open, Stripe will collect your card details, name, address and phone number on its own page, and we will use your order details only to deliver your order. The full privacy notice will be here before orders open.</p></details></div></div>`;
+const thanks=()=>`<div class="in info"><h1>Thank you</h1><div><p id="paid"></p><a class="link" href="#black">Back to the shop</a></div></div>`;
 const checkout=()=>`<div class="in info"><h1>Checkout</h1><div><div id="order"></div><div id="sums"></div></div></div>`;
 
 const max=10;let size='',last='',qty=1,bag=[],gone=null;
+// payments: closed, test or live. The server decides; no server means closed.
+let sales='closed',paid='',busy=false,oops='';
 // read the saved cart, keeping only things the shop really sells
 const load=()=>{let b=[];try{b=JSON.parse(localStorage.getItem('ws-bag'))}catch{}
  bag=(Array.isArray(b)?b:[]).filter(b=>b&&items.some(i=>i.id===b.id)&&['black','white'].includes(b.c)&&sizes.includes(b.size)&&b.q>0).map(b=>({id:b.id,c:b.c,size:b.size,q:Math.min(max,Math.floor(b.q)||1)}))};
@@ -172,10 +181,11 @@ const add=(id,c,s,q)=>{gone=null;const old=bag.find(b=>b.id===id&&b.c===c&&b.siz
 const draw=()=>{
  const h=location.hash.slice(1),[id,k]=h.split('-'),p=items.find(i=>i.id===id);
  const c=p?(k==='white'?'white':'black'):h==='white'?'white':h==='black'?'black':'';
- const look=c||(h==='info'||h==='checkout'?h:'home');
+ const look=c||(['info','checkout','terms','thanks'].includes(h)?h:'home');
  if(p&&p.id!==last){size='';last=p.id}gone=null;
  document.body.className=look;$('#mark').src=look==='white'?'logo-bone.webp':'logo-ink.webp';
- $('#main').innerHTML=p?item(p,c):c?shop(c):h==='info'?info():h==='checkout'?checkout():home();qty=1;
+ $('#main').innerHTML=p?item(p,c):c?shop(c):h==='info'?info():h==='checkout'?checkout():h==='terms'?terms():h==='thanks'?thanks():home();qty=1;oops='';
+ if(h==='thanks'){try{const f=sessionStorage.getItem('ws-pay');if(f){paid=f;bag=[];sessionStorage.removeItem('ws-pay')}}catch{}}
  if(p){
   $('#buy').addEventListener('change',e=>{size=e.target.value;$('#miss').textContent=''});
   $('#buy').addEventListener('submit',e=>{e.preventDefault();if(!size){$('#miss').textContent='Pick a size first.';$('#size-S').focus();return}add(p.id,c,size,qty)});
@@ -188,7 +198,8 @@ const list=()=>{
  const rows=(gone?`<div class="undo"><span>Removed ${of(gone.b).name}, ${gone.b.c}, ${gone.b.size}.</span><button data-undo="1">Undo</button></div>`:'')+(bag.map((b,i)=>`<div class="row"><a href="#${b.id}-${b.c}"><img src="${pic(of(b),of(b).views[0],b.c)}" alt=""></a><div><strong>${of(b).name}</strong><br>${cap(b.c)}, size ${b.size}<br><span class="qty"><button data-i="${i}" data-d="-1" aria-label="One fewer" ${b.q<2?'disabled':''}>−</button><span>${b.q}</span><button data-i="${i}" data-d="1" aria-label="One more" ${b.q>=max?'disabled':''}>+</button></span></div><div class="end"><strong>€${b.q*of(b).price}</strong><br><button data-i="${i}" data-d="0" aria-label="Remove ${of(b).name}, ${b.c}, size ${b.size}">Remove</button></div></div>`).join('')||'<p style="margin:14px 0">Your cart is empty.</p><a class="btn" href="#black">Go to the shop</a>');
  $('#n').textContent=bag.reduce((t,b)=>t+b.q,0);
  $('#list').innerHTML=rows;$('#total').textContent=total;$('#pay').hidden=$('#ship').hidden=!bag.length;$('#note').textContent='';
- if($('#order')){$('#order').innerHTML=rows;$('#sums').innerHTML=bag.length?`<div class="lines"><div><span>Items</span><span>${total}</span></div><div><span>Delivery is not included yet.</span></div><div class="all"><span>Total</span><span>${total}</span></div></div><button class="btn" disabled>Orders open soon</button><p style="margin-top:12px">We aren't taking orders yet, so nobody can pay today and nothing is charged. Your cart stays saved on this device.</p><a class="link" href="#black">Keep shopping</a>`:''}
+ if($('#order')){$('#order').innerHTML=rows;$('#sums').innerHTML=bag.length?`<div class="lines"><div><span>Items</span><span>${total}</span></div><div><span>Delivery is not included yet.</span></div><div class="all"><span>Total</span><span>${total}</span></div></div>${sales==='closed'?`<button class="btn" disabled>Orders open soon</button><p style="margin-top:12px">We aren't taking orders yet, so nobody can pay today and nothing is charged. Your cart stays saved on this device.</p>`:`<button class="btn" id="go" ${busy?'disabled':''}>${busy?'Opening the payment page…':sales==='test'?'Try the test payment':'Pay by card'}</button><p id="oops" role="alert" style="font-weight:700;margin-top:12px" ${oops?'':'hidden'}>${oops}</p><p style="margin-top:12px">${sales==='test'?"This is a test. No real orders or payments are taken yet, so please don't enter a real card.":"You pay on Stripe's secure page. We never see your card number."}</p>`}<a class="link" href="#black">Keep shopping</a>`:''}
+ if($('#paid'))$('#paid').textContent=(paid||sales)==='test'?'The test payment page finished. No real order was placed.':'If your payment went through, Stripe shows it on your statement and we have your order.';
  try{localStorage.setItem('ws-bag',JSON.stringify(bag))}catch{}
 };
 const show=(note='')=>{list();if(!$('#bag').open)$('#bag').showModal();$('#note').textContent=note};
@@ -207,10 +218,30 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(undo&&gone){const box=t.closest('#list')?'#list':'#order';bag.splice(gone.i,0,gone.b);gone=null;list();$(`${box} button:not(:disabled)`).focus()}
  if(a)add(...a.split('-'),1);
  if(q){qty=Math.min(max,Math.max(1,qty+ +q));$('#q').textContent=qty;$('[data-q="-1"]').disabled=qty<2;$('[data-q="1"]').disabled=qty>=max}
- if(i!==undefined){const box=t.closest('#list')?'#list':'#order';gone=null;if(d==='0')gone={i:+i,b:bag.splice(+i,1)[0]};else bag[i].q+=+d;list();
+ if(i!==undefined){const box=t.closest('#list')?'#list':'#order';gone=null;oops='';if(d==='0')gone={i:+i,b:bag.splice(+i,1)[0]};else bag[i].q+=+d;list();
   // keep keyboard focus where it was
   ($(`${box} [data-i="${i}"][data-d="${d}"]:not(:disabled)`)||$(`${box} button:not(:disabled)`)||$(`${box} a`))?.focus()}
 });
+// card payment: the server makes the Stripe page, we only go there
+const pay=async()=>{
+ if(busy||sales==='closed'||!bag.length)return;
+ busy=true;oops='';list();
+ const sent=JSON.stringify(bag);let to='',why='';
+ try{
+  const res=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({cart:bag.map(b=>({id:b.id,c:b.c,size:b.size,q:b.q})),total:bag.reduce((t,b)=>t+b.q*Math.round(items.find(i=>i.id===b.id).price*100),0)}),signal:AbortSignal.timeout(25000)});
+  const d=await res.json();
+  if(res.ok&&typeof d.url==='string'&&d.url.startsWith('https://checkout.stripe.com/'))to=d.url;else why=d.error;
+ }catch{}
+ // the visitor changed the cart or left the page while waiting
+ if(sent!==JSON.stringify(bag)||location.hash!=='#checkout'){busy=false;list();return}
+ if(to){try{sessionStorage.setItem('ws-pay',sales)}catch{}location.href=to;return}
+ busy=false;oops=why==='price'?'The price has changed. Reload the page and try again.':"The payment page didn't open. Nothing was charged. Try again in a minute.";
+ list();$('#go')?.focus();
+};
+document.addEventListener('click',e=>{if(e.target.closest('#go'))pay()});
+addEventListener('pageshow',()=>{busy=false;list()});
+// GitHub Pages has no shop server, so don't ask there
+if(!location.hostname.endsWith('.github.io'))fetch('/api/shop').then(r=>r.ok?r.json():{}).then(d=>{if(d.mode==='test'||d.mode==='live'){sales=d.mode;list()}}).catch(()=>{});
 // keep the cart the same in every open tab
 addEventListener('storage',e=>{if(e.key==='ws-bag'){gone=null;load();list()}});
 draw();
