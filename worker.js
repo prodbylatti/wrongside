@@ -4,6 +4,7 @@
 const PRODUCTS = {
   // both: { name: 'Wrongside longsleeve', cents: 2500 },
   one: { name: 'Wrongside longsleeve', cents: 2500 },
+  tee: { name: 'Wrongside T-shirt', cents: 2000 },
   // two: { name: 'Wrong By Choice longsleeve', cents: 2500 }, // returns later
 };
 // White is not on sale for now. To bring it back: { black: 'Black', white: 'White' }, here and in index.html

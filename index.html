@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Wrongside</title>
-<meta name="description" content="Wrongside. Wrong By Choice. Longsleeves in black with red script.">
+<meta name="description" content="Wrongside. Wrong By Choice. Longsleeves and T-shirts in black with red script.">
 <link rel="icon" type="image/png" sizes="128x128" href="icon-w.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -45,7 +45,7 @@ main:focus{outline:0}
 .swap:hover .next{transform:translateY(-5px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:clamp(40px,5vw,72px) clamp(24px,4vw,56px);padding-bottom:clamp(48px,7vw,96px)}
 .card .pic{display:grid;aspect-ratio:1.32;align-items:center}
-.card .pic img{grid-area:1/1;transition:opacity .25s}
+.card .pic img{grid-area:1/1;justify-self:center;transition:opacity .25s}
 .card .pic img+img{opacity:0}
 .solo{grid-template-columns:minmax(0,820px);justify-content:center}
 .tag{display:flex;justify-content:space-between;gap:16px;margin-top:18px;font-size:19px;font-weight:700}
@@ -63,6 +63,7 @@ fieldset{margin-top:22px}legend{font-weight:700;padding:0;margin-bottom:8px}
 .opts label:has(:checked),.opts [aria-current]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .opts label:has(:focus-visible){outline:3px solid var(--red);outline-offset:3px}
 .item .btn{margin-top:26px}
+#shot{margin-inline:auto}
 .view{display:flex;gap:20px;justify-content:center;margin-top:14px}
 .view button{font-weight:600;padding:0 4px;border-bottom:3px solid transparent}
 .view [aria-pressed=true]{border-color:var(--red)}
@@ -135,6 +136,8 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // To add a design: one line here, plus pictures named id-view-colour.webp
 const items=[
  {id:'one',name:'Wrongside longsleeve',price:25,views:['back','front'],text:'One word across the whole back, running from one sleeve to the other. Small logo on the chest.'},
+ // w: how wide the picture is next to the longsleeve's, so both shirts show at the same size
+ {id:'tee',name:'Wrongside T-shirt',price:20,views:['back','front'],w:.868,text:'One word across the whole back, running from one sleeve to the other. Small logo on the chest.'},
  // not on sale yet, it returns later: remove the // to sell it, here and in worker.js
  // {id:'two',name:'Wrong By Choice longsleeve',price:25,views:['front'],arms:true,text:'Wrongside down the left arm, Wrong By Choice down the right. Small logo on the chest, nothing on the back.'},
  // both prints on one shirt, not on sale
@@ -144,6 +147,7 @@ const items=[
 const colours=['black'];
 const sizes=['S','M','L'],cap=s=>s[0].toUpperCase()+s.slice(1),other=c=>c==='black'?'white':'black';
 // raise the number when a picture changes, so browsers fetch the new one
+const wide=p=>p.w?` style="width:${p.w*100}%"`:'';
 const pic=(p,v,c)=>`${p.id}-${v}-${c}.webp?v=3`;
 const shirt=(c,cls,x,y)=>`<g class="${cls}"><path transform="translate(${x} ${y})" d="M18 3 6 9 0 38l9 3 5-17v28h28V24l5 17 9-3L50 9 38 3c-3 5-17 5-20 0Z" fill="${c==='black'?'#141314':'#f3f0ea'}" stroke="${c==='black'?'#f3f0ea':'#141314'}" stroke-width="2" stroke-linejoin="round"/><path transform="translate(${x} ${y})" d="M18 20c5-6 5 6 10 0s5 6 10 0" fill="none" stroke="#d01830" stroke-width="3.5" stroke-linecap="round"/></g>`;
 
@@ -151,9 +155,9 @@ const pick=k=>{const[id,c]=k.split('-'),p=items.find(i=>i.id===id);return `<span
 const home=()=>`<div class="front"><h1><a href="#black"><img src="logo-big.webp" width="2600" height="792" alt="Wrongside"></a></h1><a class="enter" href="#black">Enter the shop</a></div>`;
 const shop=c=>`<div class="in"><div class="head"><h1>${cap(c)} and red</h1>
  ${colours[1]?`<a class="swap" href="#${other(c)}"><span>Switch to&nbsp;${other(c)}</span><svg viewBox="0 0 104 66" aria-hidden="true">${shirt(other(c),'next',46,3)}${shirt(c,'now',2,10)}</svg></a>`:''}</div>
- <div class="grid${items[1]?'':' solo'}">${items.map(p=>`<div><a class="card" href="#${p.id}-${c}"><div class="pic ${p.views[1]&&items[1]?'two':''}">${p.views.slice(0,items[1]?2:1).map((v,i)=>`<img src="${pic(p,v,c)}" alt="${i?'':`${p.name} in ${c}, ${v}`}">`).join('')}</div><div class="tag"><span>${p.name}</span><span>€${p.price}</span></div></a><div class="quick"><button class="open" data-pick="${p.id}-${c}" aria-label="Add ${p.name}, ${c}, to cart">Add to cart</button></div></div>`).join('')}</div></div>`;
+ <div class="grid${items[1]?'':' solo'}">${items.map(p=>`<div><a class="card" href="#${p.id}-${c}"><div class="pic ${p.views[1]&&items[1]?'two':''}">${p.views.slice(0,items[1]?2:1).map((v,i)=>`<img src="${pic(p,v,c)}" alt="${i?'':`${p.name} in ${c}, ${v}`}"${wide(p)}>`).join('')}</div><div class="tag"><span>${p.name}</span><span>€${p.price}</span></div></a><div class="quick"><button class="open" data-pick="${p.id}-${c}" aria-label="Add ${p.name}, ${c}, to cart">Add to cart</button></div></div>`).join('')}</div></div>`;
 const item=(p,c)=>`<div class="in"><a class="back" href="#${c}">${items[1]?`All ${c} designs`:'Back to the shop'}</a><div class="item">
- <div><img id="shot" src="${pic(p,p.views[0],c)}" alt="${p.name} in ${c}">${p.views[1]?`<div class="view">${p.views.map((v,i)=>`<button data-v="${v}" aria-pressed="${!i}">${cap(v)}</button>`).join('')}</div>`:''}</div>
+ <div><img id="shot" src="${pic(p,p.views[0],c)}" alt="${p.name} in ${c}"${wide(p)}>${p.views[1]?`<div class="view">${p.views.map((v,i)=>`<button data-v="${v}" aria-pressed="${!i}">${cap(v)}</button>`).join('')}</div>`:''}</div>
  <form id="buy"><h1>${p.name}</h1><p>${p.text}</p><p class="price">€${p.price}</p>
  ${colours[1]?`<fieldset><legend>Colour</legend><div class="opts">${colours.map(k=>`<a href="#${p.id}-${k}" ${k===c?'aria-current="true"':''}>${cap(k)}</a>`).join('')}</div></fieldset>`:''}
  <fieldset><legend>Size</legend><div class="opts">${sizes.map(v=>`<label><input type="radio" id="size-${v}" name="size" value="${v}" ${v===size?'checked':''}>${v}</label>`).join('')}</div></fieldset>
@@ -164,7 +168,7 @@ const item=(p,c)=>`<div class="in"><a class="back" href="#${c}">${items[1]?`All 
  ${p.arms?`<div class="arms"><figure><img src="sleeve-left-red.webp" alt="Wrongside in red script with lines running through it"><figcaption>Left arm</figcaption></figure><figure><img src="sleeve-right-red.webp" alt="Wrong By Choice in red script with lines running through it"><figcaption>Right arm</figcaption></figure></div>`:''}</div>`;
 const info=()=>`<div class="in info"><h1>Before you order</h1><div>
  <details open><summary>When can I buy one?</summary><p>Soon. The first pieces are still in the works, so the shop isn't taking orders yet.</p></details>
- <details><summary>Which size should I get?</summary><p>A size chart with real measurements will be here once the first longsleeve has been made and measured.</p></details>
+ <details><summary>Which size should I get?</summary><p>A size chart with real measurements will be here once the first shirts have been made and measured.</p></details>
  <details><summary>How do I get it?</summary><p>Delivery to mainland Spain costs €5, or you can collect in Madrid for free. Times and the collection details will be here before orders open.</p></details></div></div>`;
 
 const terms=()=>`<div class="in info"><div><h1>Terms and privacy</h1><p style="margin-top:14px">Draft, not final.</p></div><div>
@@ -196,7 +200,7 @@ const draw=()=>{
  // links to white open the same page in black while white isn't on sale
  if(!colours.includes('white'))h=h.replace(/(^|-)white$/,'$1black');
  // links to a design that isn't on sale open the shop in that colour
- if(/^(one|two|both)\b/.test(h)&&!items.some(i=>i.id===h.split('-')[0]))h=h.includes('white')?'white':'black';
+ if(/^(one|tee|two|both)\b/.test(h)&&!items.some(i=>i.id===h.split('-')[0]))h=h.includes('white')?'white':'black';
  const[id,k]=h.split('-'),p=items.find(i=>i.id===id);
  const c=p?(k==='white'?'white':'black'):h==='white'?'white':h==='black'?'black':'';
  const look=c||(['info','checkout','terms','thanks'].includes(h)?h:'home');
