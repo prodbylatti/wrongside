@@ -138,10 +138,10 @@ dialog[open]{display:flex;flex-direction:column}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // To add a design: one line here, plus pictures named id-view-colour.webp
 const items=[
- {id:'both',name:'Wrongside longsleeve',price:25,views:['back','front'],arms:true,text:'Wrongside across the whole back, from one sleeve to the other. On the front, Wrongside down the left arm, Wrong By Choice down the right, and a small logo on the chest.'},
- // earlier designs: remove the // to sell them again, here and in worker.js
- // {id:'one',name:'Wrongside longsleeve',price:25,views:['back','front'],text:'One word across the whole back, running from one sleeve to the other. Small logo on the chest.'},
- // {id:'two',name:'Wrong By Choice longsleeve',price:25,views:['front'],arms:true,text:'Wrongside down the left arm, Wrong By Choice down the right. Small logo on the chest, nothing on the back.'}
+ {id:'one',name:'Wrongside longsleeve',price:25,views:['back','front'],text:'One word across the whole back, running from one sleeve to the other. Small logo on the chest.'},
+ {id:'two',name:'Wrong By Choice longsleeve',price:25,views:['front'],arms:true,text:'Wrongside down the left arm, Wrong By Choice down the right. Small logo on the chest, nothing on the back.'},
+ // both prints on one shirt: remove the // to sell it, here and in worker.js
+ // {id:'both',name:'Wrongside longsleeve',price:25,views:['back','front'],arms:true,text:'Wrongside across the whole back, from one sleeve to the other. On the front, Wrongside down the left arm, Wrong By Choice down the right, and a small logo on the chest.'},
 ];
 const sizes=['S','M','L'],cap=s=>s[0].toUpperCase()+s.slice(1),other=c=>c==='black'?'white':'black';
 const pic=(p,v,c)=>`${p.id}-${v}-${c}.webp`;
@@ -189,7 +189,10 @@ const save=()=>{try{localStorage.setItem('ws-bag',JSON.stringify(bag))}catch{}};
 const add=(id,c,s,q)=>{gone=null;const old=bag.find(b=>b.id===id&&b.c===c&&b.size===s),was=old?old.q:0,now=Math.min(max,was+q);
  old?old.q=now:bag.push({id,c,size:s,q:now});save();show(now-was<q?`You can order up to ${max} of the same one.`:'Added to your cart.')};
 const draw=()=>{
- const h=location.hash.slice(1),[id,k]=h.split('-'),p=items.find(i=>i.id===id)||(['one','two'].includes(id)?items[0]:null); // old addresses show the new shirt
+ let h=location.hash.slice(1);
+ // links to the combined shirt open the shop in that colour while it isn't sold
+ if(/^both/.test(h)&&!items.some(i=>i.id==='both'))h=h.includes('white')?'white':'black';
+ const[id,k]=h.split('-'),p=items.find(i=>i.id===id);
  const c=p?(k==='white'?'white':'black'):h==='white'?'white':h==='black'?'black':'';
  const look=c||(['info','checkout','terms','thanks'].includes(h)?h:'home');
  if(p&&p.id!==last){size='';last=p.id}gone=null;

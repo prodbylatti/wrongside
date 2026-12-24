@@ -2,9 +2,9 @@
 // The Stripe key is a Cloudflare secret called STRIPE_KEY and is never in this file.
 // Real payments stay off until the setting ORDERS_OPEN is "yes".
 const PRODUCTS = {
-  both: { name: 'Wrongside longsleeve', cents: 2500 },
-  // one: { name: 'Wrongside longsleeve', cents: 2500 },
-  // two: { name: 'Wrong By Choice longsleeve', cents: 2500 },
+  // both: { name: 'Wrongside longsleeve', cents: 2500 },
+  one: { name: 'Wrongside longsleeve', cents: 2500 },
+  two: { name: 'Wrong By Choice longsleeve', cents: 2500 },
 };
 const COLOURS = { black: 'Black', white: 'White' };
 const SIZES = ['S', 'M', 'L'];
