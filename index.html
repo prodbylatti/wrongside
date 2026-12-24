@@ -141,7 +141,8 @@ const items=[
  // {id:'both',name:'Wrongside longsleeve',price:25,views:['back','front'],arms:true,text:'Wrongside across the whole back, from one sleeve to the other. On the front, Wrongside down the left arm, Wrong By Choice down the right, and a small logo on the chest.'},
 ];
 const sizes=['S','M','L'],cap=s=>s[0].toUpperCase()+s.slice(1),other=c=>c==='black'?'white':'black';
-const pic=(p,v,c)=>`${p.id}-${v}-${c}.webp`;
+// raise the number when a picture changes, so browsers fetch the new one
+const pic=(p,v,c)=>`${p.id}-${v}-${c}.webp?v=2`;
 const shirt=(c,cls,x,y)=>`<g class="${cls}"><path transform="translate(${x} ${y})" d="M18 3 6 9 0 38l9 3 5-17v28h28V24l5 17 9-3L50 9 38 3c-3 5-17 5-20 0Z" fill="${c==='black'?'#141314':'#f3f0ea'}" stroke="${c==='black'?'#f3f0ea':'#141314'}" stroke-width="2" stroke-linejoin="round"/><path transform="translate(${x} ${y})" d="M18 20c5-6 5 6 10 0s5 6 10 0" fill="none" stroke="#d01830" stroke-width="3.5" stroke-linecap="round"/></g>`;
 
 const pick=k=>{const[id,c]=k.split('-'),p=items.find(i=>i.id===id);return `<span>Size:</span>${sizes.map(v=>`<button data-add="${k}-${v}" aria-label="Add ${p.name}, ${c}, size ${v} to cart">${v}</button>`).join('')}`};
