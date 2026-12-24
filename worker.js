@@ -56,6 +56,7 @@ async function checkout(request, env, url) {
     success_url: `${url.origin}/#thanks`,
     cancel_url: `${url.origin}/#checkout`,
     'phone_number_collection[enabled]': 'true',
+    'payment_method_types[0]': 'card',
   });
   COUNTRIES.forEach((c, i) => form.set(`shipping_address_collection[allowed_countries][${i}]`, c));
   cart.forEach((l, i) => {
