@@ -6,7 +6,8 @@ const PRODUCTS = {
   one: { name: 'Wrongside longsleeve', cents: 2500 },
   // two: { name: 'Wrong By Choice longsleeve', cents: 2500 }, // returns later
 };
-const COLOURS = { black: 'Black', white: 'White' };
+// White is not on sale for now. To bring it back: { black: 'Black', white: 'White' }, here and in index.html
+const COLOURS = { black: 'Black' };
 const SIZES = ['S', 'M', 'L'];
 const MAX = 10;
 const COUNTRIES = ['ES'];

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Wrongside</title>
-<meta name="description" content="Wrongside. Wrong By Choice. Longsleeves in black and white with red script.">
+<meta name="description" content="Wrongside. Wrong By Choice. Longsleeves in black with red script.">
 <link rel="icon" type="image/png" sizes="128x128" href="icon-w.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -140,6 +140,8 @@ const items=[
  // both prints on one shirt, not on sale
  // {id:'both',name:'Wrongside longsleeve',price:25,views:['back','front'],arms:true,text:'Wrongside across the whole back, from one sleeve to the other. On the front, Wrongside down the left arm, Wrong By Choice down the right, and a small logo on the chest.'},
 ];
+// colours on sale. To bring white back, make this ['black','white'], here and in worker.js
+const colours=['black'];
 const sizes=['S','M','L'],cap=s=>s[0].toUpperCase()+s.slice(1),other=c=>c==='black'?'white':'black';
 // raise the number when a picture changes, so browsers fetch the new one
 const pic=(p,v,c)=>`${p.id}-${v}-${c}.webp?v=3`;
@@ -148,12 +150,12 @@ const shirt=(c,cls,x,y)=>`<g class="${cls}"><path transform="translate(${x} ${y}
 const pick=k=>{const[id,c]=k.split('-'),p=items.find(i=>i.id===id);return `<span>Size:</span>${sizes.map(v=>`<button data-add="${k}-${v}" aria-label="Add ${p.name}, ${c}, size ${v} to cart">${v}</button>`).join('')}`};
 const home=()=>`<div class="front"><h1><a href="#black"><img src="logo-big.webp" width="2600" height="792" alt="Wrongside"></a></h1><a class="enter" href="#black">Enter the shop</a></div>`;
 const shop=c=>`<div class="in"><div class="head"><h1>${cap(c)} and red</h1>
- <a class="swap" href="#${other(c)}"><span>Switch to&nbsp;${other(c)}</span><svg viewBox="0 0 104 66" aria-hidden="true">${shirt(other(c),'next',46,3)}${shirt(c,'now',2,10)}</svg></a></div>
+ ${colours[1]?`<a class="swap" href="#${other(c)}"><span>Switch to&nbsp;${other(c)}</span><svg viewBox="0 0 104 66" aria-hidden="true">${shirt(other(c),'next',46,3)}${shirt(c,'now',2,10)}</svg></a>`:''}</div>
  <div class="grid${items[1]?'':' solo'}">${items.map(p=>`<div><a class="card" href="#${p.id}-${c}"><div class="pic ${p.views[1]&&items[1]?'two':''}">${p.views.slice(0,items[1]?2:1).map((v,i)=>`<img src="${pic(p,v,c)}" alt="${i?'':`${p.name} in ${c}, ${v}`}">`).join('')}</div><div class="tag"><span>${p.name}</span><span>€${p.price}</span></div></a><div class="quick"><button class="open" data-pick="${p.id}-${c}" aria-label="Add ${p.name}, ${c}, to cart">Add to cart</button></div></div>`).join('')}</div></div>`;
 const item=(p,c)=>`<div class="in"><a class="back" href="#${c}">${items[1]?`All ${c} designs`:'Back to the shop'}</a><div class="item">
  <div><img id="shot" src="${pic(p,p.views[0],c)}" alt="${p.name} in ${c}">${p.views[1]?`<div class="view">${p.views.map((v,i)=>`<button data-v="${v}" aria-pressed="${!i}">${cap(v)}</button>`).join('')}</div>`:''}</div>
  <form id="buy"><h1>${p.name}</h1><p>${p.text}</p><p class="price">€${p.price}</p>
- <fieldset><legend>Colour</legend><div class="opts">${['black','white'].map(k=>`<a href="#${p.id}-${k}" ${k===c?'aria-current="true"':''}>${cap(k)}</a>`).join('')}</div></fieldset>
+ ${colours[1]?`<fieldset><legend>Colour</legend><div class="opts">${colours.map(k=>`<a href="#${p.id}-${k}" ${k===c?'aria-current="true"':''}>${cap(k)}</a>`).join('')}</div></fieldset>`:''}
  <fieldset><legend>Size</legend><div class="opts">${sizes.map(v=>`<label><input type="radio" id="size-${v}" name="size" value="${v}" ${v===size?'checked':''}>${v}</label>`).join('')}</div></fieldset>
  <a class="link" href="#info">Size help</a>
  <fieldset><legend>Quantity</legend><div class="qty"><button type="button" data-q="-1" aria-label="One fewer" disabled>−</button><span id="q" aria-live="polite">1</span><button type="button" data-q="1" aria-label="One more">+</button></div></fieldset>
@@ -174,12 +176,15 @@ const terms=()=>`<div class="in info"><div><h1>Terms and privacy</h1><p style="m
 const thanks=()=>`<div class="in info"><h1>Thank you</h1><div><p id="paid"></p><a class="link" href="#black">Back to the shop</a></div></div>`;
 const checkout=()=>`<div class="in info"><h1>Checkout</h1><div><div id="order"></div><div id="sums"></div></div></div>`;
 
-const max=10;let size='',last='',qty=1,bag=[],gone=null;
+const max=10;let size='',last='',qty=1,bag=[],gone=null,lost=false;
 // payments: closed, test or live. The server decides; no server means closed.
 let sales='closed',paid='',busy=false,oops='';
 // read the saved cart, keeping only things the shop really sells
 const load=()=>{let b=[];try{b=JSON.parse(localStorage.getItem('ws-bag'))}catch{}
- bag=(Array.isArray(b)?b:[]).filter(b=>b&&items.some(i=>i.id===b.id)&&['black','white'].includes(b.c)&&sizes.includes(b.size)&&b.q>0).map(b=>({id:b.id,c:b.c,size:b.size,q:Math.min(max,Math.floor(b.q)||1)}))};
+ b=Array.isArray(b)?b:[];
+ // a saved shirt in a colour that isn't on sale now is left out, and the cart says so
+ lost=b.some(b=>b&&items.some(i=>i.id===b.id)&&['black','white'].includes(b.c)&&!colours.includes(b.c));
+ bag=b.filter(b=>b&&items.some(i=>i.id===b.id)&&colours.includes(b.c)&&sizes.includes(b.size)&&b.q>0).map(b=>({id:b.id,c:b.c,size:b.size,q:Math.min(max,Math.floor(b.q)||1)}))};
 load();
 // save only when the visitor changes the cart here, never when just redrawing:
 // a tab still open on an older version of the shop must not wipe the cart
@@ -188,6 +193,8 @@ const add=(id,c,s,q)=>{gone=null;const old=bag.find(b=>b.id===id&&b.c===c&&b.siz
  old?old.q=now:bag.push({id,c,size:s,q:now});save();show(now-was<q?`You can order up to ${max} of the same one.`:'Added to your cart.')};
 const draw=()=>{
  let h=location.hash.slice(1);
+ // links to white open the same page in black while white isn't on sale
+ if(!colours.includes('white'))h=h.replace(/(^|-)white$/,'$1black');
  // links to a design that isn't on sale open the shop in that colour
  if(/^(one|two|both)\b/.test(h)&&!items.some(i=>i.id===h.split('-')[0]))h=h.includes('white')?'white':'black';
  const[id,k]=h.split('-'),p=items.find(i=>i.id===id);
@@ -196,7 +203,7 @@ const draw=()=>{
  if(p&&p.id!==last){size='';last=p.id}gone=null;
  document.body.className=look;$('#mark').src=look==='white'?'logo-bone.webp':'logo-ink.webp';
  $('#main').innerHTML=p?item(p,c):c?shop(c):h==='info'?info():h==='checkout'?checkout():h==='terms'?terms():h==='thanks'?thanks():home();qty=1;oops='';
- if(h==='thanks'){try{const f=sessionStorage.getItem('ws-pay');if(f){paid=f;bag=[];sessionStorage.removeItem('ws-pay');save()}}catch{}}
+ if(h==='thanks'){try{const f=sessionStorage.getItem('ws-pay');if(f){paid=f;bag=[];lost=false;sessionStorage.removeItem('ws-pay');save()}}catch{}}
  if(p){
   $('#buy').addEventListener('change',e=>{size=e.target.value;$('#miss').textContent=''});
   $('#buy').addEventListener('submit',e=>{e.preventDefault();if(!size){$('#miss').textContent='Pick a size first.';$('#size-S').focus();return}add(p.id,c,size,qty)});
@@ -206,7 +213,7 @@ const draw=()=>{
 };
 const list=()=>{
  const of=b=>items.find(i=>i.id===b.id),total='€'+bag.reduce((t,b)=>t+b.q*of(b).price,0);
- const rows=(gone?`<div class="undo"><span>Removed ${of(gone.b).name}, ${gone.b.c}, ${gone.b.size}.</span><button data-undo="1">Undo</button></div>`:'')+(bag.map((b,i)=>`<div class="row"><a href="#${b.id}-${b.c}"><img src="${pic(of(b),of(b).views[0],b.c)}" alt=""></a><div><strong>${of(b).name}</strong><br>${cap(b.c)}, size ${b.size}<br><span class="qty"><button data-i="${i}" data-d="-1" aria-label="One fewer" ${b.q<2?'disabled':''}>−</button><span>${b.q}</span><button data-i="${i}" data-d="1" aria-label="One more" ${b.q>=max?'disabled':''}>+</button></span></div><div class="end"><strong>€${b.q*of(b).price}</strong><br><button data-i="${i}" data-d="0" aria-label="Remove ${of(b).name}, ${b.c}, size ${b.size}">Remove</button></div></div>`).join('')||'<p style="margin:14px 0">Your cart is empty.</p><a class="btn" href="#black">Go to the shop</a>');
+ const rows=(lost?`<p style="padding:6px 0;font-weight:600">White isn't on sale right now, so we took it out of your cart.</p>`:'')+(gone?`<div class="undo"><span>Removed ${of(gone.b).name}, ${gone.b.c}, ${gone.b.size}.</span><button data-undo="1">Undo</button></div>`:'')+(bag.map((b,i)=>`<div class="row"><a href="#${b.id}-${b.c}"><img src="${pic(of(b),of(b).views[0],b.c)}" alt=""></a><div><strong>${of(b).name}</strong><br>${cap(b.c)}, size ${b.size}<br><span class="qty"><button data-i="${i}" data-d="-1" aria-label="One fewer" ${b.q<2?'disabled':''}>−</button><span>${b.q}</span><button data-i="${i}" data-d="1" aria-label="One more" ${b.q>=max?'disabled':''}>+</button></span></div><div class="end"><strong>€${b.q*of(b).price}</strong><br><button data-i="${i}" data-d="0" aria-label="Remove ${of(b).name}, ${b.c}, size ${b.size}">Remove</button></div></div>`).join('')||'<p style="margin:14px 0">Your cart is empty.</p><a class="btn" href="#black">Go to the shop</a>');
  $('#n').textContent=bag.reduce((t,b)=>t+b.q,0);
  $('#list').innerHTML=rows;$('#total').textContent=total;$('#pay').hidden=$('#ship').hidden=!bag.length;$('#note').textContent='';
  if($('#order')){$('#order').innerHTML=rows;$('#sums').innerHTML=bag.length?`<div class="lines"><div><span>Items</span><span>${total}</span></div><div><span>Delivery is €5 in mainland Spain, or free if you collect in Madrid. You choose on the payment page.</span></div><div class="all"><span>Total before delivery</span><span>${total}</span></div></div>${sales==='closed'?`<button class="btn" disabled>Orders open soon</button><p style="margin-top:12px">We aren't taking orders yet, so nobody can pay today and nothing is charged. Your cart stays saved on this device.</p>`:`<button class="btn" id="go" ${busy?'disabled':''}>${busy?'Opening the payment page…':sales==='test'?'Try the test payment':'Pay by card'}</button><p id="oops" role="alert" style="font-weight:700;margin-top:12px" ${oops?'':'hidden'}>${oops}</p><p style="margin-top:12px">${sales==='test'?"This is a test. No real orders or payments are taken yet, so please don't enter a real card.":"You pay on Stripe's secure page. We never see your card number."}</p>`}<a class="link" href="#black">Keep shopping</a>`:''}
@@ -255,5 +262,5 @@ if(!location.hostname.endsWith('.github.io'))fetch('/api/shop').then(r=>r.ok?r.j
 // keep the cart the same in every open tab
 addEventListener('storage',e=>{if(e.key==='ws-bag'){gone=null;load();list()}});
 draw();
-for(const p of items)for(const c of['black','white'])for(const v of p.views)new Image().src=pic(p,v,c);
+for(const p of items)for(const c of colours)for(const v of p.views)new Image().src=pic(p,v,c);
 }</script></body></html>
