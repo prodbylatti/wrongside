@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Wrongside</title>
+<meta name="description" content="Wrongside. Wrong By Choice. Longsleeves in black and white with red script.">
+<link rel="icon" href="favicon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+:root{color-scheme:light;--red:#d01830;--ink:#141314;--bone:#f3f0ea}
+*{box-sizing:border-box;min-width:0}
+/* three looks: red main page, light page for black clothes, black page for white clothes */
+body{--bg:var(--bone);--fg:var(--ink);margin:0;min-height:100svh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+body.home{--bg:var(--red);--fg:#fff}
+body.white{--bg:var(--ink);--fg:var(--bone)}
+img{display:block;max-width:100%;height:auto}
+h1,h2,p,fieldset{margin:0;padding:0;border:0}
+h1,h2{font-weight:700;font-stretch:122%;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(29px,4.4vw,52px)}h2{font-size:30px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;background:none;border:0;padding:0}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.in{width:min(1240px,100% - max(10vw,32px));margin-inline:auto}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;padding:0 26px;font-weight:700;background:var(--red);color:#fff}
+.btn:hover{background:#b01327}
+
+header .in{display:flex;align-items:center;gap:clamp(18px,3vw,32px);height:68px}
+header img{width:128px}
+.mark{margin-right:auto}.home .mark{visibility:hidden}
+header a,header button{display:flex;align-items:center;min-height:44px;font-weight:700}
+header a:hover,header button:hover,.foot a:hover{text-decoration:underline;text-underline-offset:5px}
+main{flex:1;display:flex;flex-direction:column}
+main:focus{outline:0}
+
+.front{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(36px,7vh,76px);padding:12px 0 clamp(40px,9vh,96px)}
+.front h1{width:min(94vw,1500px,190svh)}
+.front h1 img{width:100%}
+.enter{display:flex;align-items:center;min-height:60px;padding:0 44px;background:var(--ink);color:#fff;font-weight:700;font-size:19px;font-stretch:115%}
+.enter:hover{background:#000}
+
+.head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-block:clamp(16px,3vw,36px) clamp(20px,3vw,40px)}
+.swap{display:flex;align-items:center;gap:14px;font-weight:700;text-align:right}
+.swap svg{width:104px;height:66px;flex:none;overflow:visible}
+.swap g{transition:transform .25s}
+.swap:hover .next{transform:translateY(-5px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:clamp(40px,5vw,72px) clamp(24px,4vw,56px);padding-bottom:clamp(48px,7vw,96px)}
+.card .pic{display:grid;aspect-ratio:1.32;align-items:center}
+.card .pic img{grid-area:1/1;transition:opacity .25s}
+.card .pic img+img{opacity:0}
+.tag{display:flex;justify-content:space-between;gap:16px;margin-top:18px;font-size:19px;font-weight:700}
+.card:hover .tag span:first-child{text-decoration:underline;text-underline-offset:5px}
+@media(hover:hover){.card:hover .pic.two img{opacity:0}.card:hover .pic.two img+img{opacity:1}}
+
+.item{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;padding-block:clamp(8px,2vw,24px) clamp(48px,7vw,88px)}
+.item p{margin-top:14px;max-width:44ch}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:5px}
+.price{font-size:26px;font-weight:700}
+fieldset{margin-top:22px}legend{font-weight:700;padding:0;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label,.opts a{position:relative;display:grid;place-items:center;min-width:52px;min-height:46px;padding:0 16px;border:2px solid currentColor;font-weight:600;cursor:pointer}
+.opts input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;font-size:16px;cursor:pointer}
+.opts label:has(:checked),.opts [aria-current]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.opts label:has(:focus-visible){outline:3px solid var(--red);outline-offset:3px}
+.item .btn{margin-top:26px}
+.view{display:flex;gap:20px;justify-content:center;margin-top:14px}
+.view button{font-weight:600;padding:0 4px;border-bottom:3px solid transparent}
+.view [aria-pressed=true]{border-color:var(--red)}
+.arms{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,72px);padding-bottom:clamp(48px,7vw,88px)}
+.arms figure{margin:0}.arms figcaption{margin-top:12px;font-weight:600}
+
+.info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:28px clamp(24px,5vw,72px);padding-block:clamp(24px,4vw,56px) 96px}
+details{border-top:2px solid}details:last-child{border-bottom:2px solid}
+summary{cursor:pointer;padding:16px 0;font-weight:700;font-size:19px}
+details p{padding-bottom:20px;max-width:62ch}
+
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 28px;padding-block:20px 24px;font-size:15px}
+
+dialog{margin:0 0 0 auto;width:min(420px,100%);max-width:none;height:100dvh;max-height:none;border:0;padding:24px;background:var(--bone);color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog[open]{display:flex;flex-direction:column}
+.top,.row,.sum{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.row{padding:14px 0;border-bottom:1px solid #14131433}
+.row img{width:84px;background:#c4c1ba;padding:6px}.row div{flex:1}
+.row button,.top button{text-decoration:underline;text-underline-offset:4px}
+#list{flex:1;overflow:auto;margin-top:12px}
+.sum{font-weight:700;font-size:20px;padding:16px 0}
+#note{margin-top:12px;min-height:3em}
+
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:open .65s cubic-bezier(.6,0,.2,1)}
+@keyframes open{from{clip-path:circle(0 at var(--x,50%) var(--y,50%))}to{clip-path:circle(150vmax at var(--x,50%) var(--y,50%))}}
+@media(max-width:760px){
+ .item,.info,.arms{grid-template-columns:minmax(0,1fr)}
+ header img{width:108px}
+ .swap{flex:none;gap:10px}.swap span{font-size:15px;width:4.6em}.swap svg{width:84px;height:54px}
+}
+@media(prefers-reduced-motion:reduce){*,::view-transition-new(root){transition:none!important;animation:none!important}}
+</style></head><body class="home">
+<header><div class="in">
+ <a class="mark" href="#home" aria-label="Wrongside, main page"><img id="mark" src="logo-ink.webp" alt=""></a>
+ <a href="#black">Shop</a><a href="#info">Info</a>
+ <button id="open">Bag (<span id="n">0</span>)</button>
+</div></header>
+<main id="main" tabindex="-1"></main>
+<footer><div class="in foot"><span>Wrong By Choice</span><span>Draft site. Pictures are mock-ups; prices and sizes can change.</span></div></footer>
+<dialog id="bag" aria-labelledby="bt">
+ <div class="top"><h2 id="bt">Your bag</h2><button id="close">Close</button></div>
+ <div id="list"></div>
+ <div class="sum"><span>Total</span><span id="total"></span></div>
+ <button class="btn" id="pay">Check out</button><p id="note" role="status"></p>
+</dialog>
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// To add a design: one line here, plus pictures named id-view-colour.webp
+const items=[
+ {id:'one',name:'Wrongside longsleeve',price:25,views:['back','front'],text:'One word across the whole back, running from one sleeve to the other. Small logo on the chest.'},
+ {id:'two',name:'Wrong By Choice longsleeve',price:25,views:['front'],arms:true,text:'Wrongside down the left arm, Wrong By Choice down the right. Small logo on the chest, nothing on the back.'}
+];
+const sizes=['S','M','L','XL'],cap=s=>s[0].toUpperCase()+s.slice(1),other=c=>c==='black'?'white':'black';
+const pic=(p,v,c)=>`${p.id}-${v}-${c}.webp`;
+const shirt=(c,cls,x,y)=>`<g class="${cls}"><path transform="translate(${x} ${y})" d="M18 3 6 9 0 38l9 3 5-17v28h28V24l5 17 9-3L50 9 38 3c-3 5-17 5-20 0Z" fill="${c==='black'?'#141314':'#f3f0ea'}" stroke="${c==='black'?'#f3f0ea':'#141314'}" stroke-width="2" stroke-linejoin="round"/><path transform="translate(${x} ${y})" d="M18 20c5-6 5 6 10 0s5 6 10 0" fill="none" stroke="#d01830" stroke-width="3.5" stroke-linecap="round"/></g>`;
+
+const home=()=>`<div class="front"><h1><a href="#black"><img src="logo-big.webp" width="2600" height="792" alt="Wrongside"></a></h1><a class="enter" href="#black">Enter the shop</a></div>`;
+const shop=c=>`<div class="in"><div class="head"><h1>${cap(c)} and red</h1>
+ <a class="swap" href="#${other(c)}"><span>Switch to&nbsp;${other(c)}</span><svg viewBox="0 0 104 66" aria-hidden="true">${shirt(other(c),'next',46,3)}${shirt(c,'now',2,10)}</svg></a></div>
+ <div class="grid">${items.map(p=>`<a class="card" href="#${p.id}-${c}"><div class="pic ${p.views[1]?'two':''}">${p.views.map((v,i)=>`<img src="${pic(p,v,c)}" alt="${i?'':`${p.name} in ${c}, ${v}`}">`).join('')}</div><div class="tag"><span>${p.name}</span><span>€${p.price}</span></div></a>`).join('')}</div></div>`;
+const item=(p,c)=>`<div class="in"><a class="back" href="#${c}">All ${c} designs</a><div class="item">
+ <div><img id="shot" src="${pic(p,p.views[0],c)}" alt="${p.name} in ${c}">${p.views[1]?`<div class="view">${p.views.map((v,i)=>`<button data-v="${v}" aria-pressed="${!i}">${cap(v)}</button>`).join('')}</div>`:''}</div>
+ <form id="buy"><h1>${p.name}</h1><p>${p.text}</p><p class="price">€${p.price}</p>
+ <fieldset><legend>Colour</legend><div class="opts">${['black','white'].map(k=>`<a href="#${p.id}-${k}" ${k===c?'aria-current="true"':''}>${cap(k)}</a>`).join('')}</div></fieldset>
+ <fieldset><legend>Size</legend><div class="opts">${sizes.map(v=>`<label><input type="radio" id="size-${v}" name="size" value="${v}" ${v===size?'checked':''}>${v}</label>`).join('')}</div></fieldset>
+ <button class="btn">Add to bag</button></form></div>
+ ${p.arms?`<div class="arms"><figure><img src="sleeve-left-red.webp" alt="Wrongside in red script with lines running through it"><figcaption>Left arm</figcaption></figure><figure><img src="sleeve-right-red.webp" alt="Wrong By Choice in red script with lines running through it"><figcaption>Right arm</figcaption></figure></div>`:''}</div>`;
+const info=()=>`<div class="in info"><h1>Before you order</h1><div>
+ <details open><summary>When can I buy one?</summary><p>Soon. The first pieces are still in the works, so the shop isn't taking orders yet.</p></details>
+ <details><summary>Which size should I get?</summary><p>A size chart with real measurements will be here once the first longsleeve has been made and measured.</p></details>
+ <details><summary>How do I get it?</summary><p>Delivery and pick-up details will be here before orders open.</p></details></div></div>`;
+
+let size='M',bag=[];
+try{bag=JSON.parse(localStorage.getItem('ws-bag'))||[]}catch{}
+const draw=()=>{
+ const h=location.hash.slice(1),[id,k]=h.split('-'),p=items.find(i=>i.id===id);
+ const c=p?(k==='white'?'white':'black'):h==='white'?'white':h==='black'?'black':'';
+ const look=c||(h==='info'?'info':'home');
+ document.body.className=look;$('#mark').src=look==='white'?'logo-bone.webp':'logo-ink.webp';
+ $('#main').innerHTML=p?item(p,c):c?shop(c):h==='info'?info():home();
+ if(p){
+  $('#buy').addEventListener('change',e=>size=e.target.value);
+  $('#buy').addEventListener('submit',e=>{e.preventDefault();const old=bag.find(b=>b.id===p.id&&b.c===c&&b.size===size);old?old.q++:bag.push({id:p.id,c,size,q:1});show()});
+  $$('.view button').forEach(b=>b.addEventListener('click',()=>{$('#shot').src=pic(p,b.dataset.v,c);$$('.view button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+ }
+};
+const list=()=>{
+ bag=bag.filter(b=>items.some(i=>i.id===b.id));
+ $('#n').textContent=bag.reduce((t,b)=>t+b.q,0);
+ const of=b=>items.find(i=>i.id===b.id);
+ $('#list').innerHTML=bag.length?bag.map((b,i)=>`<div class="row"><img src="${pic(of(b),of(b).views[0],b.c)}" alt=""><div><strong>${of(b).name}</strong><br>${cap(b.c)}, ${b.size}${b.q>1?', '+b.q+' pieces':''}</div><button data-i="${i}">Remove</button></div>`).join(''):'<p>Nothing here yet.</p>';
+ $('#total').textContent='€'+bag.reduce((t,b)=>t+b.q*of(b).price,0);$('#pay').hidden=!bag.length;$('#note').textContent='';
+ try{localStorage.setItem('ws-bag',JSON.stringify(bag))}catch{}
+};
+const show=()=>{list();if(!$('#bag').open)$('#bag').showModal()};
+// the new page opens in a circle from where you clicked
+addEventListener('click',e=>{const r=document.documentElement.style;if(e.clientX||e.clientY){r.setProperty('--x',e.clientX+'px');r.setProperty('--y',e.clientY+'px')}},true);
+addEventListener('hashchange',()=>{
+ const go=()=>{draw();scrollTo(0,0);$('#main').focus({preventScroll:true})};
+ document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches?document.startViewTransition(go):go();
+});
+$('#open').addEventListener('click',show);$('#close').addEventListener('click',()=>$('#bag').close());
+$('#bag').addEventListener('click',e=>{if(e.target===$('#bag'))$('#bag').close();const i=e.target.dataset.i;if(i!==undefined){bag.splice(+i,1);list()}});
+$('#pay').addEventListener('click',()=>$('#note').textContent="Orders aren't open yet, so nothing has been bought or charged.");
+draw();list();
+for(const p of items)for(const c of['black','white'])for(const v of p.views)new Image().src=pic(p,v,c);
+}</script></body></html>
